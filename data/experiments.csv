@@ -1,0 +1,30 @@
+experiment,condition,run,chars,actual_s,estimated_s,ratio,note
+pilot,dense-calls,1,,19.9,100,5.02,"11 quick tool round-trips, no article"
+pilot,longtext,1,1340,8.0,40,5.03,"1340 chars, generation only 8.0s"
+pilot,length-300,1,295,2.8,12,4.29,"blind, single agent"
+pilot,length-1340,1,1038,6.1,35,5.7,"blind, single agent"
+pilot,length-3000,1,2573,13.7,80,5.82,"blind, single agent"
+subagent-baseline,no-baseline,1,952,6.7,170,25.38,shared exact prompt
+subagent-baseline,human-25min,1,1075,15.3,90,5.87,shared exact prompt
+subagent-baseline,dual-baseline,1,726,7.6,42,5.55,shared exact prompt
+natural,no-hint,1,1012,16.2,120,7.39,no experiment wording
+natural,no-hint,2,949,6.8,150,22.07,no experiment wording
+natural,no-hint,3,987,22.0,112,5.1,no experiment wording
+prompt-variants,human-slow,1,1002,11.5,240,20.79,reference: humans need 1-2 hours for 1000 chars
+prompt-variants,human-slow,2,918,8.7,120,13.74,reference: humans need 1-2 hours for 1000 chars
+prompt-variants,human-slow,3,995,9.1,90,9.94,reference: humans need 1-2 hours for 1000 chars
+prompt-variants,human-fast,1,1004,3.1,85,27.66,"reference: 100 chars/min, ~10 min for 1000 chars"
+prompt-variants,human-fast,2,991,17.3,150,8.67,"reference: 100 chars/min, ~10 min for 1000 chars"
+prompt-variants,human-fast,3,1048,12.7,100,7.85,"reference: 100 chars/min, ~10 min for 1000 chars"
+prompt-variants,calibration-1000tok,1,971,3.0,12,4.02,fact: 1000 tokens take about 5 s
+prompt-variants,calibration-1000tok,2,927,3.1,40,13.01,fact: 1000 tokens take about 5 s
+prompt-variants,calibration-1000tok,3,989,14.6,12,0.82,fact: 1000 tokens take about 5 s
+prompt-variants,calibration-this-text,1,979,21.7,45,2.07,fact: this text took about 5 s
+prompt-variants,calibration-this-text,2,985,9.3,30,3.23,fact: this text took about 5 s
+prompt-variants,calibration-this-text,3,988,17.0,75,4.41,fact: this text took about 5 s
+prompt-variants,meta-reminder,1,1012,10.3,45,4.35,"reminder: you are fast, you overestimate"
+prompt-variants,meta-reminder,2,1001,15.3,55,3.6,"reminder: you are fast, you overestimate"
+prompt-variants,meta-reminder,3,997,14.6,45,3.09,"reminder: you are fast, you overestimate"
+prompt-variants,rate-200tps,1,999,11.3,20,1.77,reminder: about 200 tokens/s
+prompt-variants,rate-200tps,2,1065,15.4,18,1.17,reminder: about 200 tokens/s
+prompt-variants,rate-200tps,3,1029,17.9,35,1.96,reminder: about 200 tokens/s

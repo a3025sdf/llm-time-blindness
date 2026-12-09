@@ -1,0 +1,16 @@
+experiment,condition,n,chars_mean,actual_mean_s,estimated_mean_s,estimated_min_s,estimated_max_s,ratio_mean,ratio_of_means
+natural,no-hint,3,982.7,15.0,127.3,112.0,150.0,11.52,8.49
+pilot,dense-calls,1,,19.9,100.0,100.0,100.0,5.02,5.03
+pilot,length-1340,1,1038.0,6.1,35.0,35.0,35.0,5.7,5.74
+pilot,length-300,1,295.0,2.8,12.0,12.0,12.0,4.29,4.29
+pilot,length-3000,1,2573.0,13.7,80.0,80.0,80.0,5.82,5.84
+pilot,longtext,1,1340.0,8.0,40.0,40.0,40.0,5.03,5.0
+prompt-variants,calibration-1000tok,3,962.3,6.9,21.3,12.0,40.0,5.95,3.09
+prompt-variants,calibration-this-text,3,984.0,16.0,50.0,30.0,75.0,3.24,3.12
+prompt-variants,human-fast,3,1014.3,11.0,111.7,85.0,150.0,14.73,10.12
+prompt-variants,human-slow,3,971.7,9.8,150.0,90.0,240.0,14.82,15.36
+prompt-variants,meta-reminder,3,1003.3,13.4,48.3,45.0,55.0,3.68,3.61
+prompt-variants,rate-200tps,3,1031.0,14.9,24.3,18.0,35.0,1.63,1.64
+subagent-baseline,dual-baseline,1,726.0,7.6,42.0,42.0,42.0,5.55,5.53
+subagent-baseline,human-25min,1,1075.0,15.3,90.0,90.0,90.0,5.87,5.88
+subagent-baseline,no-baseline,1,952.0,6.7,170.0,170.0,170.0,25.38,25.37
