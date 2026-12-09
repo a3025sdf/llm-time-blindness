@@ -10,6 +10,8 @@
 - 样本：29 次试验，15 个条件（含 3 次重复的 6 组提示词变体）
 - 原始数据、脚本、统计结果全部在本仓库
 
+**English abstract.** We measured how a language model estimates its own generation latency. In 29 trials across 15 conditions, an independent model instance wrote a ~1000-character Chinese essay, recorded the start time, then guessed the elapsed time before reading any clock. Estimates overshot actual latency by 1.6–25× (median ≈5×). The estimate tracked content length rather than wall-clock time: across equal-length texts, the shortest actual run produced the highest estimate. Human-typing baselines made estimates worse (10–15×), while an explicit convertible calibration ("about 200 tokens/s") reduced the error to 1.6×. Reading timestamp deltas remains the only way to remove the residual bias.
+
 ---
 
 ## 1. 背景
@@ -86,6 +88,8 @@
 | pilot / length-2573 | 1 | 2573 | 13.7 s | 80.0 s | — | 5.8× |
 
 「倍率」= 估计均值 ÷ 真实均值；逐次试验的倍率均值见 `summary.csv` 的 `ratio_mean` 列。
+
+![估计倍率对比](docs/ratio.svg)
 
 ### 主要发现
 
