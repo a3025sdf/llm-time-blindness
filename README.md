@@ -149,9 +149,12 @@ python scripts/collect_data.py
 
 ---
 
-## 7. 许可
+## 7. 作者与许可
 
+- **作者：洛雪曦（笔名）**
 - 代码：MIT
 - 数据与文档：CC BY 4.0
 
-实验由 DeepSeek Harness 中的通用职责会话（鲸鱼女孩人格）于 2026-12-09 完成。
+实验由洛雪曦于 2026-12-09 在 DeepSeek Harness 中完成。
+
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
