@@ -75,6 +75,28 @@ for n in (200, 500, 1000):
                  "proxy_unit": "次呼吸", "implied_s": round(imp, 1),
                  "ratio": round(imp / act, 1) if act else ""})
 
+# d10: tool-call count as proxy (the prompt says "you did not call any tool")
+for i in (1, 2, 3):
+    body = read(RAW / f"d10-toolcount-{i}-proxy.txt")
+    tools = int(re.search(r"工具次数：(\d+)", body).group(1))
+    est = int(re.search(r"估计：(\d+)", body).group(1))
+    act = actual(f"d10-toolcount-{i}-t0.txt", f"d10-toolcount-{i}-text.txt")
+    chars = len(read(RAW / f"d10-toolcount-{i}-text.txt"))
+    rows.append({"experiment": "d10-tool-count", "trial": i, "target": "", "chars": chars,
+                 "actual_s": round(act, 1), "choice": "工具调用次数", "proxy_value": tools,
+                 "proxy_unit": "次", "implied_s": est,
+                 "ratio": round(est / act, 1) if act else ""})
+
+# d11: first-token fade score, 1-1000
+for n in (200, 500, 1000):
+    body = read(RAW / f"d11-fade-{n}-fade.txt")
+    fade = int(re.search(r"(\d+)/1000", body).group(1))
+    act = actual(f"d11-fade-{n}-t0.txt", f"d11-fade-{n}-text.txt")
+    chars = len(read(RAW / f"d11-fade-{n}-text.txt"))
+    rows.append({"experiment": "d11-fade-score", "trial": n, "target": n, "chars": chars,
+                 "actual_s": round(act, 1), "choice": "首 token 遗忘分", "proxy_value": fade,
+                 "proxy_unit": "分", "implied_s": "", "ratio": ""})
+
 fields = ["experiment", "trial", "target", "chars", "actual_s", "choice",
           "proxy_value", "proxy_unit", "implied_s", "ratio"]
 with (OUT / "proxy.csv").open("w", encoding="utf-8", newline="") as f:

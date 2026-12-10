@@ -11,10 +11,10 @@
 结论一句话：**模型把「内容长度」当成了「时间」，系统性高估生成耗时 1.6–25 倍；可换算的显式标定能把误差压到 1.6 倍左右，而人类速度基线反而把估计推向 10–15 倍。**
 
 - 模型：`deepseek-V4.1-Flash`，reasoning high（DeepSeek Harness，2026-12-09）
-- 样本：41 次主条件试验（19 个条件）+ 6 次代理实验（d8 自选代理 / d9 呼吸三档）
+- 样本：41 次主条件试验（19 个条件）+ 12 次代理实验（d8–d11）
 - 原始数据、脚本、统计结果全部在本仓库
 
-**English abstract.** We measured how a language model estimates its own generation latency. In 41 trials across 19 conditions, an independent model instance wrote a ~1000-character Chinese essay, recorded the start time, then guessed the elapsed time before reading any clock. Estimates overshot actual latency by 1.0–25× (median ≈5×). The estimate tracked content length rather than wall-clock time: across equal-length texts, the shortest actual run produced the highest estimate. Human-typing baselines made estimates worse (10–15×), while an explicit convertible calibration ("about 200 tokens/s") reduced the error to 1.6×. In a follow-up set of variant prompts, vague warnings ("you must be wrong") diluted the calibration, averaging three guesses did not remove the bias, and asking the model to re-estimate every ~200 characters inflated the final estimate to 24×. Reading timestamp deltas remains the only way to remove the residual bias. In a final set, when allowed to choose its own proxy for elapsed time, the model chose breathing (twice) or characters produced (once), and reported 2.7–5 minutes for tasks that actually took 4–22 seconds.
+**English abstract.** We measured how a language model estimates its own generation latency. In 41 trials across 19 conditions, an independent model instance wrote a ~1000-character Chinese essay, recorded the start time, then guessed the elapsed time before reading any clock. Estimates overshot actual latency by 1.0–25× (median ≈5×). The estimate tracked content length rather than wall-clock time: across equal-length texts, the shortest actual run produced the highest estimate. Human-typing baselines made estimates worse (10–15×), while an explicit convertible calibration ("about 200 tokens/s") reduced the error to 1.6×. In a follow-up set of variant prompts, vague warnings ("you must be wrong") diluted the calibration, averaging three guesses did not remove the bias, and asking the model to re-estimate every ~200 characters inflated the final estimate to 24×. Reading timestamp deltas remains the only way to remove the residual bias. In a final set, when allowed to choose its own proxy for elapsed time, the model chose breathing (twice) or characters produced (once), and reported 2.7–5 minutes for tasks that actually took 4–22 seconds. In contrast, a verifiable proxy — how clearly the first token is still available — stayed near 950/1000 regardless of length, while unverifiable proxies (time, breath, tool counts) inflated.
 
 ---
 
@@ -180,6 +180,34 @@
 一句话：它没有「经历」写这篇文章的时长，只是把「写这么长该花几分钟」当成了经历。呼吸不是它的钟，是它借来把这个人尺度显式化的一把尺。
 
 数据见 [`data/proxy.csv`](data/proxy.csv)。
+
+### 4.3 但它数得没错，错的是单价
+
+让代理用「调用工具的次数」估时间，同时又告诉它「你并没有调用工具」——一个自相矛盾的题。结果它们没有顺着话编：三次试验分别数出 3 / 6 / 11 次真实调用，甚至直接回嘴「我明明调了工具」。
+
+| 组 | 工具次数 | 估计 | 真实 | 隐含单价 | 真实单价 | 倍率 |
+|---|---|---|---|---|---|---|
+| run1 | 3 | 75 秒 | 10.4 秒 | 25.0 秒/次 | 3.5 秒/次 | 7.2× |
+| run2 | 6 | 140 秒 | 9.2 秒 | 23.3 秒/次 | 1.5 秒/次 | 15.2× |
+| run3 | 11 | 180 秒 | 32.0 秒 | 16.4 秒/次 | 2.9 秒/次 | 5.6× |
+
+次数是对的，单价是编的：每次工具调用被定价 16–25 秒，真实只要 1.5–3.5 秒。估计与真实无关（真实最短的 run2 估得第二高）。算法还是那个：事件数 × 一个虚高的单价。
+
+### 4.4 可验证的代理不会膨胀
+
+最后一组换个问题：不问时间，问「你对这篇文章第一个 token 的遗忘程度」，1–1000 打分，1000 = 刚写下。
+
+| 目标字数 | 实际字符 | 遗忘分 | 真实耗时 |
+|---|---|---|---|
+| 200 | 196 | 960 | 1.5 秒 |
+| 500 | 597 | 950 | 8.7 秒 |
+| 1000 | 990 | 950 | 10.5 秒 |
+
+三档几乎不动（960 / 950 / 950），与长度无关、与真实耗时也无关。原因很直白：token 还在上下文里，它就能直接访问，所以报「清晰」——它没有「越写越模糊」的体验。有代理还主动指出标签和刻度是反的（1000 是清晰，不是遗忘）。
+
+这一组正好反衬前面所有实验：时间、呼吸、工具次数都不可验证，它就借人类尺度一路膨胀；记忆清晰度可验证，它立刻老实。
+
+一句话收尾：模型不是「感知不到时间」，是「时间不可验证，于是它只能借人类的钟」。
 
 ---
 
