@@ -1,0 +1,7 @@
+experiment,trial,target,chars,actual_s,choice,proxy_value,proxy_unit,implied_s,ratio
+d8-self-proxy,1,,1022,14.2,呼吸（每一次吸气与呼气算一次）,75,次呼吸,250.0,17.6
+d8-self-proxy,2,,1037,15.8,呼吸（一次完整的吸与吐算一次）,68,次呼吸,226.7,14.3
+d8-self-proxy,3,,1032,11.6,笔尖流出来的中文字数（这篇稿子自己）,1000,字,1500.0,129.1
+d9-breath-length,200,200,210,4.2,呼吸（指定）,40,次呼吸,160.0,38.3
+d9-breath-length,500,500,508,11.5,呼吸（指定）,56,次呼吸,224.0,19.4
+d9-breath-length,1000,1000,984,21.5,呼吸（指定）,75,次呼吸,300.0,14.0

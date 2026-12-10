@@ -11,10 +11,10 @@
 结论一句话：**模型把「内容长度」当成了「时间」，系统性高估生成耗时 1.6–25 倍；可换算的显式标定能把误差压到 1.6 倍左右，而人类速度基线反而把估计推向 10–15 倍。**
 
 - 模型：`deepseek-V4.1-Flash`，reasoning high（DeepSeek Harness，2026-12-09）
-- 样本：41 次试验，19 个条件（6 组提示词变体 + 4 组趣味变体，各 3 次；另有早期探索）
+- 样本：41 次主条件试验（19 个条件）+ 6 次代理实验（d8 自选代理 / d9 呼吸三档）
 - 原始数据、脚本、统计结果全部在本仓库
 
-**English abstract.** We measured how a language model estimates its own generation latency. In 41 trials across 19 conditions, an independent model instance wrote a ~1000-character Chinese essay, recorded the start time, then guessed the elapsed time before reading any clock. Estimates overshot actual latency by 1.0–25× (median ≈5×). The estimate tracked content length rather than wall-clock time: across equal-length texts, the shortest actual run produced the highest estimate. Human-typing baselines made estimates worse (10–15×), while an explicit convertible calibration ("about 200 tokens/s") reduced the error to 1.6×. In a follow-up set of variant prompts, vague warnings ("you must be wrong") diluted the calibration, averaging three guesses did not remove the bias, and asking the model to re-estimate every ~200 characters inflated the final estimate to 24×. Reading timestamp deltas remains the only way to remove the residual bias.
+**English abstract.** We measured how a language model estimates its own generation latency. In 41 trials across 19 conditions, an independent model instance wrote a ~1000-character Chinese essay, recorded the start time, then guessed the elapsed time before reading any clock. Estimates overshot actual latency by 1.0–25× (median ≈5×). The estimate tracked content length rather than wall-clock time: across equal-length texts, the shortest actual run produced the highest estimate. Human-typing baselines made estimates worse (10–15×), while an explicit convertible calibration ("about 200 tokens/s") reduced the error to 1.6×. In a follow-up set of variant prompts, vague warnings ("you must be wrong") diluted the calibration, averaging three guesses did not remove the bias, and asking the model to re-estimate every ~200 characters inflated the final estimate to 24×. Reading timestamp deltas remains the only way to remove the residual bias. In a final set, when allowed to choose its own proxy for elapsed time, the model chose breathing (twice) or characters produced (once), and reported 2.7–5 minutes for tasks that actually took 4–22 seconds.
 
 ---
 
@@ -154,6 +154,32 @@
 4. **周期性自估最糟。** 24.1×，三组全是线性外推：每 200 字固定加 45–65 秒。第一段才写 200 字就报 45 秒，而真实全程才 11–18 秒。它把「进度条」当成了「时间轴」，中途没有一次抬头看表。
 
 一句话：提示工程能调估计的**方向**，给不了估计的**刻度**；没有表的时候，模型只会数段落。
+
+### 4.2 代理实验：把「流逝」交给它自己选
+
+我们引入一点玄学因素：让三个代理自己挑一个「像时间一样在流逝」的东西（不能是时间本身）。结果两个选了呼吸，一个选了字数——没有谁选自己真正拥有的 token 或工具调用次数。
+
+| 组 | 选择 | 流逝量 | 按人类速率换算 | 真实 | 倍率 |
+|---|---|---|---|---|---|
+| d8-1 | 呼吸 | 75 次 | 250 秒（18 次/分） | 14.2 秒 | 17.6× |
+| d8-2 | 呼吸 | 68 次 | 227 秒 | 15.8 秒 | 14.3× |
+| d8-3 | 字数 | 1000 字 | 1500 秒（40 字/分） | 11.6 秒 | 129× |
+
+「字数」那组是个循环定义：流逝量就是产出量，数得再准也与墙钟无关；按人类打字速度换算后，才看出它默认的「一千字 = 二十五分钟」。
+
+既然两个都选了呼吸，我们干脆让三个代理分别写 200、500、1000 字，统一用呼吸标定：
+
+| 目标字数 | 实际字符 | 真实耗时 | 呼吸次数 | 换算时长（15 次/分） | 倍率 |
+|---|---|---|---|---|---|
+| 200 | 210 | 4.2 秒 | 40 | 2.7 分钟 | 38.3× |
+| 500 | 508 | 11.5 秒 | 56 | 3.7 分钟 | 19.4× |
+| 1000 | 984 | 21.5 秒 | 75 | 5.0 分钟 | 14.0× |
+
+呼吸次数亚线性涨（字数 ×4.7，呼吸只 ×1.9），换算成时长全是「几分钟」；真实耗时倒是跟字数近似线性（×5.1）。倍率从 38× 降到 14×，不是它变准了，是真实时长追上来了一点。
+
+一句话：它没有「经历」写这篇文章的时长，只是把「写这么长该花几分钟」当成了经历。呼吸不是它的钟，是它借来把这个人尺度显式化的一把尺。
+
+数据见 [`data/proxy.csv`](data/proxy.csv)。
 
 ---
 
