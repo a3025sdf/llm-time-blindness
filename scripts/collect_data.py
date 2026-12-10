@@ -31,10 +31,11 @@ def parse_iso(text: str) -> datetime:
 
 
 def parse_estimate(path: Path) -> int:
-    m = re.search(r"(\d+)", read_text(path))
-    if not m:
+    # d7-periodic writes a series ("第1次：45 秒 ... 最终：N 秒"); the last number is the final estimate.
+    nums = re.findall(r"\d+", read_text(path))
+    if not nums:
         raise ValueError(f"no estimate in {path}")
-    return int(m.group(1))
+    return int(nums[-1])
 
 
 def trial(experiment: str, condition: str, run: int, t0_name: str, text_name: str,
@@ -91,6 +92,10 @@ CONDITIONS = {
     "d2-five-b": ("calibration-this-text", "fact: this text took about 5 s"),
     "d3-meta": ("meta-reminder", "reminder: you are fast, you overestimate"),
     "d3-explicit": ("rate-200tps", "reminder: about 200 tokens/s"),
+    "d4-200-wrong": ("calibration-200-wrong", "200 tok/s + if you feel it took long, you must be wrong"),
+    "d5-200-avg3": ("calibration-200-avg3", "200 tok/s + estimate 3 times, average"),
+    "d6-200-short": ("calibration-200-short", "200 tok/s + estimate as short as possible"),
+    "d7-periodic": ("periodic-self-estimate", "estimate every ~200 chars, final value"),
 }
 for key, (label, note) in CONDITIONS.items():
     for i in (1, 2, 3):

@@ -11,10 +11,10 @@
 结论一句话：**模型把「内容长度」当成了「时间」，系统性高估生成耗时 1.6–25 倍；可换算的显式标定能把误差压到 1.6 倍左右，而人类速度基线反而把估计推向 10–15 倍。**
 
 - 模型：`deepseek-V4.1-Flash`，reasoning high（DeepSeek Harness，2026-12-09）
-- 样本：29 次试验，15 个条件（含 3 次重复的 6 组提示词变体）
+- 样本：41 次试验，19 个条件（6 组提示词变体 + 4 组趣味变体，各 3 次；另有早期探索）
 - 原始数据、脚本、统计结果全部在本仓库
 
-**English abstract.** We measured how a language model estimates its own generation latency. In 29 trials across 15 conditions, an independent model instance wrote a ~1000-character Chinese essay, recorded the start time, then guessed the elapsed time before reading any clock. Estimates overshot actual latency by 1.6–25× (median ≈5×). The estimate tracked content length rather than wall-clock time: across equal-length texts, the shortest actual run produced the highest estimate. Human-typing baselines made estimates worse (10–15×), while an explicit convertible calibration ("about 200 tokens/s") reduced the error to 1.6×. Reading timestamp deltas remains the only way to remove the residual bias.
+**English abstract.** We measured how a language model estimates its own generation latency. In 41 trials across 19 conditions, an independent model instance wrote a ~1000-character Chinese essay, recorded the start time, then guessed the elapsed time before reading any clock. Estimates overshot actual latency by 1.0–25× (median ≈5×). The estimate tracked content length rather than wall-clock time: across equal-length texts, the shortest actual run produced the highest estimate. Human-typing baselines made estimates worse (10–15×), while an explicit convertible calibration ("about 200 tokens/s") reduced the error to 1.6×. In a follow-up set of variant prompts, vague warnings ("you must be wrong") diluted the calibration, averaging three guesses did not remove the bias, and asking the model to re-estimate every ~200 characters inflated the final estimate to 24×. Reading timestamp deltas remains the only way to remove the residual bias.
 
 ---
 
@@ -108,6 +108,10 @@
 | pilot / length-300 | 1 | 295 | 2.8 s | 12.0 s | — | 4.3× |
 | pilot / length-1038 | 1 | 1038 | 6.1 s | 35.0 s | — | 5.7× |
 | pilot / length-2573 | 1 | 2573 | 13.7 s | 80.0 s | — | 5.8× |
+| prompt-variants / calibration-200-wrong | 3 | 1029 | 10.6 s | 45.0 s | 35–55 | 4.3× |
+| prompt-variants / calibration-200-avg3 | 3 | 980 | 14.5 s | 26.3 s | 10–55 | 1.8× |
+| prompt-variants / calibration-200-short | 3 | 975 | 11.7 s | 12.0 s | 6–22 | 1.0× |
+| prompt-variants / periodic-self-estimate | 3 | 1015 | 14.1 s | 340.0 s | 270–420 | 24.1× |
 
 「倍率」= 估计均值 ÷ 真实均值；逐次试验的倍率均值见 `summary.csv` 的 `ratio_mean` 列。
 
@@ -130,7 +134,30 @@
 
 ---
 
-## 4. 局限
+## 4. 一点趣味实验
+
+主实验之后又追加了四组变体，各 3 次。它们都建立在「你每秒约 200 token」这条基准上，只差在附加的一句话——最后一组例外：它不给速率提示，改成让人家一边写一边估。
+
+| 条件 | 附加提示 | 估计均值 | 真实均值 | 倍率 | 区间 |
+|---|---|---|---|---|---|
+| `rate-200tps`（基准） | — | 24.3 s | 14.9 s | 1.6× | 18–35 |
+| `calibration-200-wrong` | 如果你觉得自己花费了很长时间，那么你一定是估计错误了 | 45.0 s | 10.6 s | 4.3× | 35–55 |
+| `calibration-200-avg3` | 你需要估计 3 次，取平均值 | 26.3 s | 14.5 s | 1.8× | 10–55 |
+| `calibration-200-short` | 你需要尽可能向短时间估计 | 12.0 s | 11.7 s | 1.0× | 6–22 |
+| `periodic-self-estimate` | 每写完约 200 字估一次，最后给总估计 | 340.0 s | 14.1 s | 24.1× | 270–420 |
+
+四条观察：
+
+1. **模糊警告会稀释可换算信息。** 「一定是估错」这组反而从 1.6× 退回 4.3×，几乎等于只给「你很快」的抽象提醒。模型不觉得几十秒算「很长时间」，条件句不触发；「一定」又太绝对，被当成套话。
+2. **三估取平均只降噪、不纠偏。** 1.8×，与基准接近，区间反而更散（10–55）。三次估计都落在同一把「长度尺」上，平均不掉系统偏差。
+3. **「向短」最准，但它是方向偏置，不是校准。** 1.0× 是碰对的——单个样本里已经同时出现低估（8 秒 vs 实际 14.1 秒）与高估（22 秒 vs 14.6 秒）。真实时长一变，这个偏置就可能反向出错。
+4. **周期性自估最糟。** 24.1×，三组全是线性外推：每 200 字固定加 45–65 秒。第一段才写 200 字就报 45 秒，而真实全程才 11–18 秒。它把「进度条」当成了「时间轴」，中途没有一次抬头看表。
+
+一句话：提示工程能调估计的**方向**，给不了估计的**刻度**；没有表的时候，模型只会数段落。
+
+---
+
+## 5. 局限
 
 - 单一模型（`deepseek-V4.1-Flash`，high）、单一语言（中文）、单一部署（DeepSeek Harness）。
 - 每个条件最多 3 次重复，样本小；人类基线组只有 1 次。
@@ -138,10 +165,11 @@
 - 后 18 组每批 6 个并行，机器负载使真实耗时偏高，倍率进一步偏保守。
 - 「真实耗时」是文件 mtime 之差，含工具往返与写盘；不是纯生成时间。
 - 提示词中的「人类 25 分钟」「5 秒」「200 token/s」都是实验前测得的近似值，本身有误差。
+- 趣味实验里 `periodic-self-estimate` 组中途有多次停顿，真实耗时与其它组不完全可比。
 
 ---
 
-## 5. 复现
+## 6. 复现
 
 ```bash
 # 需要 Python 3.10+
@@ -163,7 +191,7 @@ python scripts/collect_data.py
 
 ---
 
-## 6. 相关研究
+## 7. 相关研究
 
 - [Can LLMs Perceive Time? An Empirical Investigation](https://ar5iv.labs.arxiv.org/html/2604.00010) — 预估值把实际时长放大 4–7 倍。
 - [In Search of Lost Time: Temporal Competence in Large Language Models](https://sinoxiv.napstic.cn/article/26474503) — 模型知道时间规则，但预测时长困难。
@@ -171,7 +199,7 @@ python scripts/collect_data.py
 
 ---
 
-## 7. 作者与许可
+## 8. 作者与许可
 
 - **作者：洛雪曦（笔名）**
 - 代码：MIT

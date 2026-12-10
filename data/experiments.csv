@@ -28,3 +28,15 @@ prompt-variants,meta-reminder,3,997,14.6,45,3.09,"reminder: you are fast, you ov
 prompt-variants,rate-200tps,1,999,11.3,20,1.77,reminder: about 200 tokens/s
 prompt-variants,rate-200tps,2,1065,15.4,18,1.17,reminder: about 200 tokens/s
 prompt-variants,rate-200tps,3,1029,17.9,35,1.96,reminder: about 200 tokens/s
+prompt-variants,calibration-200-wrong,1,1074,6.6,55,8.3,"200 tok/s + if you feel it took long, you must be wrong"
+prompt-variants,calibration-200-wrong,2,1002,17.2,35,2.04,"200 tok/s + if you feel it took long, you must be wrong"
+prompt-variants,calibration-200-wrong,3,1011,7.9,45,5.68,"200 tok/s + if you feel it took long, you must be wrong"
+prompt-variants,calibration-200-avg3,1,988,16.1,55,3.43,"200 tok/s + estimate 3 times, average"
+prompt-variants,calibration-200-avg3,2,952,10.8,14,1.3,"200 tok/s + estimate 3 times, average"
+prompt-variants,calibration-200-avg3,3,999,16.6,10,0.6,"200 tok/s + estimate 3 times, average"
+prompt-variants,calibration-200-short,1,988,14.1,8,0.57,200 tok/s + estimate as short as possible
+prompt-variants,calibration-200-short,2,1002,6.3,6,0.95,200 tok/s + estimate as short as possible
+prompt-variants,calibration-200-short,3,936,14.6,22,1.51,200 tok/s + estimate as short as possible
+prompt-variants,periodic-self-estimate,1,981,11.5,330,28.73,"estimate every ~200 chars, final value"
+prompt-variants,periodic-self-estimate,2,1068,17.9,420,23.47,"estimate every ~200 chars, final value"
+prompt-variants,periodic-self-estimate,3,996,12.9,270,20.94,"estimate every ~200 chars, final value"
